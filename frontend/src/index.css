@@ -3,41 +3,86 @@
 
 @layer base {
   :root {
-    --background: 240 10% 4%; /* Deep obsidian #0a0a0b */
-    --foreground: 0 0% 98%; /* Pure white text */
+    /* LIGHT THEME (RetinaCare) */
+    --background: 45 17% 96%; /* #F7F6F3 */
+    --foreground: 0 0% 7%; /* #121212 */
 
-    --card: 240 5% 7%; /* Slightly lighter #121214 */
-    --card-foreground: 0 0% 98%;
+    --card: 0 0% 100%; /* #FFFFFF */
+    --card-foreground: 0 0% 7%;
 
-    --popover: 240 5% 7%;
-    --popover-foreground: 0 0% 98%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 7%;
 
-    --primary: 217.2 91.2% 59.8%; /* Vibrant Blue #3b82f6 */
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 168 75% 21%; /* #0D5C4D Accent Primary */
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 240 4.8% 12%; 
-    --secondary-foreground: 0 0% 98%;
+    --secondary: 40 18% 92%; /* #EFECE7 */
+    --secondary-foreground: 0 0% 7%;
 
-    --muted: 240 4.8% 12%;
-    --muted-foreground: 240 5% 65%; /* Soft gray */
+    --muted: 40 18% 92%;
+    --muted-foreground: 0 0% 40%; /* #676767 */
 
-    --accent: 240 4.8% 12%;
-    --accent-foreground: 0 0% 98%;
+    --accent: 168 75% 96%; /* Soft primary accent */
+    --accent-foreground: 168 75% 21%;
 
-    --destructive: 0 84.2% 60.2%; 
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 0 74% 48%; /* #B54040 */
+    --destructive-foreground: 0 0% 100%;
 
-    --success: 142.1 70.6% 45.3%; 
-    --success-foreground: 0 0% 98%;
+    --success: 154 46% 34%; /* #2E7D5A */
+    --success-foreground: 0 0% 100%;
 
-    --warning: 37.7 92.1% 50.2%;
-    --warning-foreground: 0 0% 98%;
+    --warning: 43 100% 42%; /* #D89A00 */
+    --warning-foreground: 0 0% 100%;
 
-    --border: 240 5% 15%; /* Ultra subtle border */
-    --input: 240 5% 15%;
-    --ring: 217.2 91.2% 59.8%;
+    --border: 0 0% 0% / 0.08;
+    --input: 0 0% 0% / 0.08;
+    --ring: 168 75% 21%;
 
-    --radius: 0.75rem; /* 12px for softer corners */
+    --radius: 0.75rem;
+    --glass-bg: 45 17% 96% / 0.75;
+    --glass-border: 0 0% 0% / 0.04;
+    --noise-opacity: 0.015;
+  }
+
+  .dark {
+    /* DARK THEME (RetinaCare) */
+    --background: 220 18% 7%; /* #0E1014 */
+    --foreground: 0 0% 93%; /* #ECECEC */
+
+    --card: 220 16% 11%; /* #171A20 */
+    --card-foreground: 0 0% 93%;
+
+    --popover: 220 16% 11%;
+    --popover-foreground: 0 0% 93%;
+
+    --primary: 152 37% 46%; /* #49A078 */
+    --primary-foreground: 0 0% 10%;
+
+    --secondary: 220 20% 9%; /* #12151B */
+    --secondary-foreground: 0 0% 93%;
+
+    --muted: 220 20% 9%;
+    --muted-foreground: 0 0% 65%; /* #A7A7A7 */
+
+    --accent: 152 37% 46% / 0.1;
+    --accent-foreground: 152 37% 46%;
+
+    --destructive: 0 53% 54%; /* #C84E4E */
+    --destructive-foreground: 0 0% 93%;
+
+    --success: 152 37% 46%;
+    --success-foreground: 0 0% 10%;
+
+    --warning: 42 80% 50%; /* #E5A81A */
+    --warning-foreground: 0 0% 10%;
+
+    --border: 0 0% 100% / 0.08;
+    --input: 0 0% 100% / 0.08;
+    --ring: 152 37% 46%;
+
+    --glass-bg: 220 18% 7% / 0.75;
+    --glass-border: 0 0% 100% / 0.05;
+    --noise-opacity: 0.025;
   }
 }
 
@@ -48,43 +93,54 @@
   body {
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: 'Inter', sans-serif;
     min-height: 100vh;
-    background-image: radial-gradient(circle at top right, rgba(37, 99, 235, 0.05), transparent 40%),
-                      radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.05), transparent 40%);
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.02em;
   }
 }
 
 @layer utilities {
   .glass-panel {
-    background: rgba(18, 18, 20, 0.6);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background-color: hsl(var(--glass-bg));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid hsl(var(--glass-border));
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
   }
   
   .glass-card {
-    background: linear-gradient(145deg, rgba(30, 30, 34, 0.8) 0%, rgba(18, 18, 20, 0.4) 100%);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-  }
-
-  .glow-border {
-    position: relative;
+    background-color: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
   
-  .glow-border::before {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(to right, rgba(59, 130, 246, 0.5), rgba(139, 92, 246, 0.5));
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
+  .glass-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+  }
+
+  .grain-overlay {
+    position: fixed;
+    inset: 0;
+    opacity: var(--noise-opacity);
     pointer-events: none;
+    z-index: 9999;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  }
+
+  .mesh-shape {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(140px);
+    opacity: 0.15;
+    mix-blend-mode: normal;
+  }
+  .dark .mesh-shape {
+    opacity: 0.08;
   }
 }

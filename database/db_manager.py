@@ -28,6 +28,7 @@ class DBManager:
             cursor = conn.cursor()
             
             # vehicles (Phase 1 Requirement)
+            # vehicles (For older queries)
             cursor.execute('''
                 CREATE TABLE IF NOT EXISTS vehicles (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -38,11 +39,36 @@ class DBManager:
                     timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
                     direction TEXT,
                     bounding_box TEXT,
-                    source TEXT
+                    source TEXT,
+                    speed REAL
+                )
+            ''')
+            
+            # vehicle_detection (For newer queries)
+            cursor.execute('''
+                CREATE TABLE IF NOT EXISTS vehicle_detection (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    vehicle_id TEXT,
+                    track_id INTEGER,
+                    vehicle_type TEXT,
+                    confidence REAL,
+                    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    direction TEXT,
+                    bounding_box TEXT,
+                    source TEXT,
+                    speed REAL
                 )
             ''')
             
             # Migrate existing tables safely
+            try:
+                cursor.execute("ALTER TABLE vehicle_detection ADD COLUMN speed REAL DEFAULT 0.0")
+            except sqlite3.OperationalError:
+                pass
+            try:
+                cursor.execute("ALTER TABLE vehicles ADD COLUMN speed REAL DEFAULT 0.0")
+            except sqlite3.OperationalError:
+                pass
             try:
                 cursor.execute("ALTER TABLE vehicle_detection ADD COLUMN emergency_flag BOOLEAN DEFAULT 0")
             except sqlite3.OperationalError:
@@ -65,6 +91,10 @@ class DBManager:
                 pass
             try:
                 cursor.execute("ALTER TABLE transactions ADD COLUMN confidence REAL DEFAULT 0.0")
+            except sqlite3.OperationalError:
+                pass
+            try:
+                cursor.execute("ALTER TABLE transactions ADD COLUMN speed REAL DEFAULT 0.0")
             except sqlite3.OperationalError:
                 pass
             try:

@@ -1,8 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import Sidebar from './components/layout/Sidebar';
-import Header from './components/layout/Header';
+import TopNav from './components/layout/TopNav';
 
 import Dashboard from './pages/Dashboard';
 import LiveCamera from './pages/LiveCamera';
@@ -23,16 +22,18 @@ const queryClient = new QueryClient();
 
 function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex h-screen overflow-hidden text-foreground font-sans">
-      <Sidebar />
-      <div className="flex flex-col flex-1 w-full overflow-hidden">
-        <Header />
-        <main className="flex-1 overflow-x-hidden overflow-y-auto p-6 relative">
-          <div className="mx-auto max-w-7xl">
-            {children}
-          </div>
-        </main>
+    <div className="flex flex-col min-h-screen text-foreground font-sans relative">
+      <div className="mesh-gradient-container">
+        <div className="mesh-shape bg-primary/20 w-[600px] h-[600px] -top-[200px] -right-[200px]" />
+        <div className="mesh-shape bg-accent/20 w-[500px] h-[500px] top-[40%] -left-[200px]" />
       </div>
+      <div className="grain-overlay" />
+      <TopNav />
+      <main className="flex-1 w-full pt-20 pb-12 px-6 relative z-10">
+        <div className="mx-auto max-w-7xl">
+          {children}
+        </div>
+      </main>
     </div>
   );
 }
