@@ -1,9 +1,5 @@
-backend/
-ml/
-camera/
-database/
-analytics/
-utils/
-requirements.txt
-*.py
 *.db
+__pycache__/
+node_modules/
+.venv/
+.env
