@@ -1,10 +1,16 @@
 import axios from 'axios';
 
-export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
-export const WS_URL = API_URL.replace(/^http/, 'ws');
+export const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8000";
+export const WS_BASE = API_BASE.replace("https://", "wss://").replace("http://", "ws://");
+
+export const API_URL = API_BASE;
+export const WS_URL = WS_BASE;
 
 export const api = axios.create({
-  baseURL: API_URL,
+  baseURL: API_BASE,
+  headers: {
+    'ngrok-skip-browser-warning': 'true'
+  }
 });
 
 api.interceptors.request.use((config) => {
