@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import TopNav from './components/layout/TopNav';
 
+import Landing from './pages/Landing';
 import Dashboard from './pages/Dashboard';
 import LiveCamera from './pages/LiveCamera';
 import TrafficAnalytics from './pages/TrafficAnalytics';
@@ -42,28 +43,32 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <Layout>
-          <Routes>
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/traffic-control" element={<TrafficControl />} />
-            <Route path="/camera" element={<LiveCamera />} />
-            <Route path="/dataset" element={<DatasetDemo />} />
-            <Route path="/traffic" element={<TrafficAnalytics />} />
-            <Route path="/revenue" element={<RevenueAnalytics />} />
-            <Route path="/congestion" element={<CongestionMonitoring />} />
-            <Route path="/heatmap" element={<CongestionMonitoring />} />
-            <Route path="/vehicles" element={<AdminPanel />} />
-            <Route path="/fraud" element={<FraudDetection />} />
-            <Route path="/recommendations" element={<AIRecommendations />} />
-            <Route path="/reports" element={<Reports />} />
-            <Route path="/health" element={<SystemHealth />} />
-            <Route path="/diagnostics" element={<CameraDiagnostics />} />
-            <Route path="/demo" element={<Navigate to="/dataset" replace />} />
-            <Route path="/admin" element={<AdminPanel />} />
-            <Route path="/settings" element={<Settings />} />
-          </Routes>
-        </Layout>
+        <Routes>
+          <Route path="/" element={<Landing />} />
+          <Route path="/*" element={
+            <Layout>
+              <Routes>
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/traffic-control" element={<TrafficControl />} />
+                <Route path="/camera" element={<LiveCamera />} />
+                <Route path="/dataset" element={<DatasetDemo />} />
+                <Route path="/traffic" element={<TrafficAnalytics />} />
+                <Route path="/revenue" element={<RevenueAnalytics />} />
+                <Route path="/congestion" element={<CongestionMonitoring />} />
+                <Route path="/heatmap" element={<CongestionMonitoring />} />
+                <Route path="/vehicles" element={<AdminPanel />} />
+                <Route path="/fraud" element={<FraudDetection />} />
+                <Route path="/recommendations" element={<AIRecommendations />} />
+                <Route path="/reports" element={<Reports />} />
+                <Route path="/health" element={<SystemHealth />} />
+                <Route path="/diagnostics" element={<CameraDiagnostics />} />
+                <Route path="/demo" element={<Navigate to="/dataset" replace />} />
+                <Route path="/admin" element={<AdminPanel />} />
+                <Route path="/settings" element={<Settings />} />
+              </Routes>
+            </Layout>
+          } />
+        </Routes>
       </BrowserRouter>
     </QueryClientProvider>
   );
