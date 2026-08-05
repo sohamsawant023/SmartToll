@@ -134,13 +134,8 @@ class CameraService:
                     start_time = time.time()
                     self.frames_received += 1
                     
-                    # Performance Optimization: Frame Skipping
-                    frame_count += 1
-                    if frame_count % 2 != 0:
-                        continue # Skip even frames to maintain 30+ FPS inference
-                    
-                    # Run YOLO Inference with native ByteTrack (Resized for speed)
-                    small_frame = cv2.resize(frame, (640, 480))
+                    # Performance Optimization: Resize heavily for CPU inference speed (maintains 30 FPS)
+                    small_frame = cv2.resize(frame, (320, 240))
                     results = self.model.track(small_frame, persist=True, tracker="bytetrack.yaml", verbose=False)
                     
                     tracked_objects = []
@@ -155,23 +150,20 @@ class CameraService:
                                 track_id = int(box.id[0])
                                 if cls in allowed_classes and conf > 0.4:
                                     x1, y1, x2, y2 = box.xyxy[0]
-                                    # Scale back
-                                    x1 = int(x1 * (frame.shape[1] / 640))
-                                    y1 = int(y1 * (frame.shape[0] / 480))
-                                    x2 = int(x2 * (frame.shape[1] / 640))
-                                    y2 = int(y2 * (frame.shape[0] / 480))
+                                    # Scale back from 320x240
+                                    x1 = int(x1 * (frame.shape[1] / 320))
+                                    y1 = int(y1 * (frame.shape[0] / 240))
+                                    x2 = int(x2 * (frame.shape[1] / 320))
+                                    y2 = int(y2 * (frame.shape[0] / 240))
                                     tracked_objects.append([x1, y1, x2, y2, track_id, cls, conf])
                     
                     annotated_frame = frame.copy()
                     
-                    # Draw Lane Separators
-                    lane_width = annotated_frame.shape[1] // 4
-                    for i in range(1, 4):
-                        cv2.line(annotated_frame, (i * lane_width, 0), (i * lane_width, annotated_frame.shape[0]), (50, 50, 50), 2)
-                        cv2.putText(annotated_frame, f"LANE {i}", (i * lane_width - 80, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (200, 200, 200), 2)
-                    cv2.putText(annotated_frame, "LANE 4", (annotated_frame.shape[1] - 80, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (200, 200, 200), 2)
+                    annotated_frame = frame.copy()
                     
                     batch_records = []
+                    heatmap_records = []
+                    anomaly_records = []
                     current_ids = set()
                     
                     toll_line_y = int(annotated_frame.shape[0] * 0.70)
@@ -193,7 +185,6 @@ class CameraService:
                         
                         cX = (x1 + x2) // 2
                         cY = (y1 + y2) // 2
-                        lane_id = min((cX // lane_width) + 1, 4)
                         current_ids.add(track_id)
                         
                         speed = 0
@@ -239,15 +230,14 @@ class CameraService:
                                 "source": "Camera" if str(self.active_source).isdigit() else "Video"
                             })
                             
-                        # Store position for Heatmap — ONLY valid toll vehicles
-                        if _is_toll:
-                            threading.Thread(target=db_service.insert_record, args=("vehicle_positions", {
+                        # Store position for Heatmap — ONLY valid toll vehicles and throttle to every 5th frame
+                        if _is_toll and frame_count % 5 == 0:
+                            heatmap_records.append({
                                 "track_id": int(track_id),
                                 "x": cX,
                                 "y": cY,
-                                "lane": lane_id,
                                 "speed": speed
-                            }), daemon=True).start()
+                            })
                             
                         # Phase 2: Virtual Toll Line crossing — ONLY valid toll vehicles
                         if _is_toll and y2 > toll_line_y and not self.tracker_state[track_id].get("tolled", False) and direction == "Down":
@@ -256,32 +246,37 @@ class CameraService:
                             
                             amount = get_toll_amount(cls_name)
                             
-                            # Phase 4: Read Number Plate — only for valid vehicles
-                            plate_text, plate_conf = anpr_engine.read_plate(frame, (x1, y1, x2, y2))
-                            if not plate_text:
-                                plate_text = "Plate Not Visible"
-                            hsrp_status = plate_text != "Plate Not Visible"
-                            
-                            import uuid
-                            threading.Thread(target=db_service.insert_record, args=("transactions", {
-                                "transaction_id": f"TXN-{uuid.uuid4().hex[:10].upper()}", "lane_id": lane_id, 
-                                "vehicle_type": cls_name, "toll_amount": amount, "status": "Success",
-                                "plate_number": plate_text, "hsrp_status": hsrp_status,
-                                "track_id": int(track_id), "confidence": float(conf), "speed": speed,
-                                "bounding_box": f"[{x1},{y1},{x2},{y2}]", "image_path": "Camera"
-                            }), daemon=True).start()
+                            # Phase 4: Read Number Plate — move to background thread to avoid video lag
+                            def process_transaction(captured_frame, coords, tr_id, v_type, v_amount, v_speed, v_conf):
+                                p_text, p_conf = anpr_engine.read_plate(captured_frame, coords)
+                                if not p_text:
+                                    p_text = "Plate Not Visible"
+                                has_hsrp = p_text != "Plate Not Visible"
+                                
+                                import uuid
+                                db_service.insert_record("transactions", {
+                                    "transaction_id": f"TXN-{uuid.uuid4().hex[:10].upper()}", 
+                                    "vehicle_type": v_type, "toll_amount": v_amount, "status": "Success",
+                                    "plate_number": p_text, "hsrp_status": has_hsrp,
+                                    "track_id": int(tr_id), "confidence": float(v_conf), "speed": v_speed,
+                                    "bounding_box": f"[{coords[0]},{coords[1]},{coords[2]},{coords[3]}]", "image_path": "Camera"
+                                })
+
+                            threading.Thread(target=process_transaction, args=(
+                                frame.copy(), (x1, y1, x2, y2), track_id, cls_name, amount, speed, conf
+                            ), daemon=True).start()
                             
                         # Phase 4: Alert Logging
                         if alert and not self.tracker_state[track_id].get("alert_logged", False):
                             self.tracker_state[track_id]["alert_logged"] = True
-                            threading.Thread(target=db_service.insert_record, args=("anomalies", {
-                                "anomaly_type": "Traffic", "description": f"{alert} detected in Lane {lane_id}", "severity": "CRITICAL"
-                            }), daemon=True).start()
+                            anomaly_records.append({
+                                "anomaly_type": "Traffic", "description": f"{alert} detected", "severity": "CRITICAL"
+                            })
                             
                         # Draw Phase 4 HUD
                         color = (0, 0, 255) if alert else (0, 255, 0) if status == "Moving" else (0, 165, 255)
                         cv2.rectangle(annotated_frame, (x1, y1), (x2, y2), color, 2)
-                        cv2.putText(annotated_frame, f"ID:{track_id} {cls_name} | {speed}km/h | L{lane_id} | {direction}", (x1, y1 - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 2)
+                        cv2.putText(annotated_frame, f"ID:{track_id} {cls_name} | {speed}km/h | {direction}", (x1, y1 - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 2)
                         if alert:
                             cv2.putText(annotated_frame, f"!! {alert} !!", (x1, y1 - 30), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 255), 2)
                             
@@ -290,8 +285,16 @@ class CameraService:
                         if old_id not in current_ids and (start_time - self.tracker_state[old_id]["time"]) > 2.0:
                             del self.tracker_state[old_id]
                             
-                    if batch_records:
-                        threading.Thread(target=self._batch_insert, args=(batch_records,), daemon=True).start()
+                    if batch_records or heatmap_records or anomaly_records:
+                        def batch_db_inserts(br, hr, ar):
+                            if br:
+                                self._batch_insert(br)
+                            for record in hr:
+                                db_service.insert_record("vehicle_positions", record)
+                            for record in ar:
+                                db_service.insert_record("anomalies", record)
+                                
+                        threading.Thread(target=batch_db_inserts, args=(batch_records, heatmap_records, anomaly_records), daemon=True).start()
                     
                     with self.frame_condition:
                         self.current_frame = annotated_frame

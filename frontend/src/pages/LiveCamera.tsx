@@ -11,15 +11,20 @@ export default function LiveCamera() {
     let ws: WebSocket;
     const connectWebSocket = () => {
       ws = new WebSocket('ws://localhost:8000/ws/live');
+      let lastUpdate = 0;
       ws.onmessage = (event) => {
         try {
           const payload = JSON.parse(event.data);
           if (payload.type === 'LIVE_UPDATE') {
-            setCameraStatus(payload.camera);
-            if (payload.latest_detections) {
-              setLatestDetections(payload.latest_detections);
+            const now = Date.now();
+            if (now - lastUpdate > 1000) {
+              setCameraStatus(payload.camera);
+              if (payload.latest_detections) {
+                setLatestDetections(payload.latest_detections);
+              }
+              setStreamError(false);
+              lastUpdate = now;
             }
-            setStreamError(false);
           }
         } catch (e) {}
       };

@@ -3,41 +3,41 @@
 
 @layer base {
   :root {
-    --background: 222.2 47.4% 11.2%; /* #0f172a */
-    --foreground: 210 40% 98%;
+    --background: 240 10% 4%; /* Deep obsidian #0a0a0b */
+    --foreground: 0 0% 98%; /* Pure white text */
 
-    --card: 215 27.9% 16.9%; /* #1e293b */
-    --card-foreground: 210 40% 98%;
+    --card: 240 5% 7%; /* Slightly lighter #121214 */
+    --card-foreground: 0 0% 98%;
 
-    --popover: 215 27.9% 16.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 240 5% 7%;
+    --popover-foreground: 0 0% 98%;
 
-    --primary: 221.2 83.2% 53.3%; /* #2563eb */
-    --primary-foreground: 210 40% 98%;
+    --primary: 217.2 91.2% 59.8%; /* Vibrant Blue #3b82f6 */
+    --primary-foreground: 222.2 47.4% 11.2%;
 
-    --secondary: 215 27.9% 16.9%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 240 4.8% 12%; 
+    --secondary-foreground: 0 0% 98%;
 
-    --muted: 215 27.9% 16.9%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 240 4.8% 12%;
+    --muted-foreground: 240 5% 65%; /* Soft gray */
 
-    --accent: 215 27.9% 16.9%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 240 4.8% 12%;
+    --accent-foreground: 0 0% 98%;
 
-    --destructive: 0 84.2% 60.2%; /* #ef4444 */
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 84.2% 60.2%; 
+    --destructive-foreground: 0 0% 98%;
 
-    --success: 142.1 70.6% 45.3%; /* #22c55e */
-    --success-foreground: 210 40% 98%;
+    --success: 142.1 70.6% 45.3%; 
+    --success-foreground: 0 0% 98%;
 
-    --warning: 37.7 92.1% 50.2%; /* #f59e0b */
-    --warning-foreground: 210 40% 98%;
+    --warning: 37.7 92.1% 50.2%;
+    --warning-foreground: 0 0% 98%;
 
-    --border: 215 27.9% 16.9%;
-    --input: 215 27.9% 16.9%;
-    --ring: 221.2 83.2% 53.3%;
+    --border: 240 5% 15%; /* Ultra subtle border */
+    --input: 240 5% 15%;
+    --ring: 217.2 91.2% 59.8%;
 
-    --radius: 0.625rem;
+    --radius: 0.75rem; /* 12px for softer corners */
   }
 }
 
@@ -48,20 +48,43 @@
   body {
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
-    font-family: 'Inter', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     min-height: 100vh;
+    background-image: radial-gradient(circle at top right, rgba(37, 99, 235, 0.05), transparent 40%),
+                      radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.05), transparent 40%);
   }
 }
 
 @layer utilities {
-  .enterprise-card {
-    background-color: hsl(var(--card));
-    border-color: hsl(var(--border));
-    border-width: 1px;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    border-radius: var(--radius);
-    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 150ms;
+  .glass-panel {
+    background: rgba(18, 18, 20, 0.6);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  
+  .glass-card {
+    background: linear-gradient(145deg, rgba(30, 30, 34, 0.8) 0%, rgba(18, 18, 20, 0.4) 100%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+  }
+
+  .glow-border {
+    position: relative;
+  }
+  
+  .glow-border::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(to right, rgba(59, 130, 246, 0.5), rgba(139, 92, 246, 0.5));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
   }
 }

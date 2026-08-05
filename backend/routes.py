@@ -271,8 +271,6 @@ async def system_health(request: Request):
 
     # Check ML models loaded in model_manager
     xgb_ok  = "xgb_predictor" in model_manager.models
-    rf_ok   = "rf_classifier"  in model_manager.models
-    iso_ok  = "iso_forest"     in model_manager.models
 
     return {
         "cpu_usage":           psutil.cpu_percent(interval=0.1),
@@ -282,8 +280,6 @@ async def system_health(request: Request):
         "database_status":     "Connected (SQLite WAL)",
         "yolo_status":         "Active" if camera_service.running else "Inactive",
         "xgboost_status":      "Active" if xgb_ok  else "Not Loaded",
-        "random_forest_status":"Active" if rf_ok   else "Not Loaded",
-        "isolation_forest_status": "Active" if iso_ok else "Not Loaded",
         "ann_status":          "Not Used (TensorFlow removed)",
         "gpu_status":          gpu_usage,
         "inference_fps":       round(camera_service.inference_fps, 2),

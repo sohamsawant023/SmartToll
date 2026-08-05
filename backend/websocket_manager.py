@@ -68,7 +68,7 @@ class ConnectionManager:
                 # ── Latest Detections (valid vehicles only) ──────────────
                 latest_detections = db_service.fetch_all(f"""
                     SELECT id, timestamp, track_id, vehicle_type, plate_number,
-                           hsrp_status, speed, lane_id, toll_amount, confidence
+                           hsrp_status, speed, toll_amount, confidence
                     FROM transactions
                     WHERE vehicle_type IN {VALID_VEHICLE_SQL}
                     AND (plate_number IS NULL OR plate_number != 'Person')
@@ -77,9 +77,9 @@ class ConnectionManager:
                 if not latest_detections:
                     latest_detections = db_service.fetch_all(f"""
                         SELECT id, timestamp, id as track_id, vehicle_type, '' as plate_number,
-                               0 as hsrp_status, speed, lane_id, 0 as toll_amount,
-                               confidence_score as confidence
-                        FROM vehicle_detection
+                               0 as hsrp_status, 0 as speed, 0 as toll_amount,
+                               confidence as confidence
+                        FROM vehicles
                         WHERE vehicle_type IN {VALID_VEHICLE_SQL}
                         ORDER BY id DESC LIMIT 10
                     """)

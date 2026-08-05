@@ -18,10 +18,12 @@ const navItems = [
 
 export default function Sidebar() {
   return (
-    <aside className="w-64 bg-[#0f172a] border-r border-[#1e293b] flex flex-col h-full text-slate-300 shadow-sm">
+    <aside className="w-64 glass-panel border-r-0 border-white/5 flex flex-col h-full text-slate-300 shadow-xl z-20">
       <div className="p-6">
-        <h1 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
-          <Activity className="h-5 w-5 text-primary" />
+        <h1 className="text-xl font-bold tracking-tight text-white flex items-center gap-3">
+          <div className="p-1.5 rounded-lg bg-primary/20 border border-primary/30 shadow-[0_0_15px_rgba(37,99,235,0.3)]">
+            <Activity className="h-5 w-5 text-primary" />
+          </div>
           SmartToll AI
         </h1>
       </div>
@@ -32,23 +34,33 @@ export default function Sidebar() {
             key={item.path}
             to={item.path}
             className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-300 relative group ${
                 isActive 
-                  ? 'bg-primary text-white shadow-sm' 
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                  ? 'text-white' 
+                  : 'text-slate-400 hover:text-white hover:bg-white/5'
               }`
             }
           >
-            <item.icon className="w-4 h-4" />
-            {item.label}
+            {({ isActive }) => (
+              <>
+                {isActive && (
+                  <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-transparent rounded-lg border-l-2 border-primary" />
+                )}
+                <item.icon className={`w-4 h-4 relative z-10 ${isActive ? 'text-primary' : 'group-hover:text-primary transition-colors'}`} />
+                <span className="relative z-10">{item.label}</span>
+              </>
+            )}
           </NavLink>
         ))}
       </nav>
 
       <div className="p-4 mt-auto">
-        <div className="bg-slate-800/50 rounded-md p-4 border border-slate-700/50">
+        <div className="glass-card rounded-lg p-4 glow-border">
           <div className="flex items-start gap-3">
-            <CheckCircle2 className="w-4 h-4 text-success mt-0.5 shrink-0" />
+            <div className="mt-0.5 shrink-0 relative">
+              <CheckCircle2 className="w-4 h-4 text-success relative z-10" />
+              <div className="absolute inset-0 bg-success/50 blur-sm rounded-full" />
+            </div>
             <div>
               <h4 className="text-sm font-semibold text-white mb-1">System Active</h4>
               <p className="text-xs text-slate-400 leading-relaxed">

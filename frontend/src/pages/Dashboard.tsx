@@ -18,19 +18,25 @@ export default function Dashboard() {
         setError(false);
       };
       
+      let lastUpdate = 0;
+      
       ws.onmessage = (event) => {
         try {
           const payload = JSON.parse(event.data);
           if (payload.type === 'LIVE_UPDATE') {
-            setData({
-              traffic: payload.traffic,
-              revenue: payload.revenue,
-              congestion: payload.congestion,
-              predictions: payload.predictions,
-              recommendations: payload.recommendations,
-              alerts: payload.alerts
-            });
-            setHealth(payload.health);
+            const now = Date.now();
+            if (now - lastUpdate > 1000) { // Throttle updates to once per second
+              setData({
+                traffic: payload.traffic,
+                revenue: payload.revenue,
+                congestion: payload.congestion,
+                predictions: payload.predictions,
+                recommendations: payload.recommendations,
+                alerts: payload.alerts
+              });
+              setHealth(payload.health);
+              lastUpdate = now;
+            }
           }
         } catch (e) {
           console.error('Error parsing websocket message', e);
@@ -85,7 +91,7 @@ export default function Dashboard() {
     { label: "Today's Revenue", value: `₹${revenue.total_revenue.toLocaleString()}`, icon: IndianRupee, color: "text-success", bg: "bg-success/10" },
     { label: "Total Vehicles", value: traffic.total_vehicles.toLocaleString(), icon: Car, color: "text-primary", bg: "bg-primary/10" },
     { label: "Vehicles / Min", value: traffic.vpm, icon: Activity, color: "text-blue-400", bg: "bg-blue-400/10" },
-    { label: "Peak Lane", value: traffic.peak_lane, icon: Zap, color: "text-warning", bg: "bg-warning/10" },
+    { label: "Overall Status", value: "Active", icon: Zap, color: "text-success", bg: "bg-success/10" },
     { label: "Avg Speed", value: `${traffic.average_speed} km/h`, icon: Timer, color: "text-slate-400", bg: "bg-slate-400/10" },
     { label: "Queue Length", value: `${congestion.queue_length} veh`, icon: Activity, color: "text-orange-400", bg: "bg-orange-400/10" },
     { label: "Congestion", value: congestion.level, icon: AlertTriangle, color: congestion.level === 'CRITICAL' || congestion.level === 'HIGH' ? "text-destructive" : congestion.level === 'MEDIUM' ? "text-warning" : "text-success", bg: congestion.level === 'CRITICAL' || congestion.level === 'HIGH' ? "bg-destructive/10" : congestion.level === 'MEDIUM' ? "bg-warning/10" : "bg-success/10" },
@@ -93,9 +99,34 @@ export default function Dashboard() {
 
   const PIE_COLORS = ['hsl(var(--primary))', 'hsl(var(--success))', 'hsl(var(--warning))', 'hsl(var(--destructive))', '#8b5cf6', '#06b6d4', '#ec4899'];
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+        delayChildren: 0.1
+      }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    show: { 
+      opacity: 1, 
+      y: 0, 
+      transition: { type: 'spring', stiffness: 300, damping: 24 } 
+    }
+  };
+
   return (
-    <div className="space-y-6 pb-12 max-w-full">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <motion.div 
+      className="space-y-6 pb-12 max-w-full"
+      variants={containerVariants}
+      initial="hidden"
+      animate="show"
+    >
+      <motion.div variants={itemVariants} className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 className="text-2xl font-semibold tracking-tight text-foreground">Dashboard</h2>
           <p className="text-sm text-muted-foreground mt-1">Overview of toll operations and AI analytics.</p>
@@ -108,13 +139,18 @@ export default function Dashboard() {
             <Download className="w-4 h-4 mr-2" /> Revenue
           </a>
         </div>
-      </div>
+      </motion.div>
       
       {/* Metrics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {metrics.map((metric, i) => (
-          <div key={metric.label} className="bg-card rounded-xl border border-border p-5 shadow-sm">
-            <div className="flex items-center justify-between">
+          <motion.div 
+            key={metric.label} 
+            className="glass-card rounded-xl border border-border p-5 shadow-sm group hover:-translate-y-1 transition-all duration-300 relative overflow-hidden"
+            whileHover={{ scale: 1.02 }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+            <div className="flex items-center justify-between relative z-10">
               <p className="text-sm font-medium text-muted-foreground">{metric.label}</p>
               <div className={`p-2 rounded-md ${metric.bg}`}>
                 <metric.icon className={`w-4 h-4 ${metric.color}`} />
@@ -123,14 +159,14 @@ export default function Dashboard() {
             <div className="mt-3 flex items-baseline gap-2">
               <h3 className="text-2xl font-semibold text-foreground tracking-tight">{metric.value}</h3>
             </div>
-          </div>
+          </motion.div>
         ))}
-      </div>
+      </motion.div>
 
       {/* AI Predictions & Recommendations */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Predictions Panel */}
-        <div className="lg:col-span-2 bg-card border border-border rounded-xl shadow-sm p-6">
+        <div className="lg:col-span-2 glass-card rounded-xl shadow-lg p-6">
           <div className="flex justify-between items-center mb-6">
             <h3 className="text-base font-semibold text-foreground flex items-center">
               <BrainCircuit className="w-4 h-4 mr-2 text-muted-foreground" /> 
@@ -141,7 +177,7 @@ export default function Dashboard() {
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Traffic Forecast */}
-            <div className="p-4 rounded-lg bg-background border border-border">
+            <div className="p-4 rounded-lg glass-panel relative overflow-hidden glow-border">
               <h4 className="text-sm font-medium text-muted-foreground mb-4">Traffic Outlook</h4>
               <div className="space-y-3">
                 <div className="flex justify-between items-center text-sm border-b border-border pb-2"><span className="text-muted-foreground">Next 15m</span><span className="text-foreground font-medium">{predictions.traffic.next_15m}</span></div>
@@ -151,7 +187,7 @@ export default function Dashboard() {
             </div>
 
             {/* Revenue Forecast */}
-            <div className="p-4 rounded-lg bg-background border border-border">
+            <div className="p-4 rounded-lg glass-panel relative overflow-hidden glow-border">
               <h4 className="text-sm font-medium text-muted-foreground mb-4">Revenue Projection</h4>
               <div className="space-y-3">
                 <div className="flex justify-between items-center text-sm border-b border-border pb-2"><span className="text-muted-foreground">Next 1hr</span><span className="text-foreground font-medium">₹{predictions.revenue.next_1h.toLocaleString()}</span></div>
@@ -161,7 +197,7 @@ export default function Dashboard() {
             </div>
 
             {/* Congestion Forecast */}
-            <div className="p-4 rounded-lg bg-background border border-border">
+            <div className="p-4 rounded-lg glass-panel relative overflow-hidden glow-border">
               <h4 className="text-sm font-medium text-muted-foreground mb-4">Congestion Risk</h4>
               <div className="space-y-3">
                 <div className="flex justify-between items-center text-sm border-b border-border pb-2"><span className="text-muted-foreground">Next 15m</span><span className={`font-medium ${predictions.congestion.next_15m === 'CRITICAL' ? 'text-destructive' : 'text-success'}`}>{predictions.congestion.next_15m}</span></div>
@@ -173,7 +209,7 @@ export default function Dashboard() {
         </div>
 
         {/* Recommendations & Alerts Panel */}
-        <div className="lg:col-span-1 bg-card border border-border rounded-xl shadow-sm p-6 flex flex-col h-full">
+        <div className="lg:col-span-1 glass-card rounded-xl shadow-lg p-6 flex flex-col h-full">
           <h3 className="text-base font-semibold text-foreground mb-4 flex items-center">
             <Zap className="w-4 h-4 mr-2 text-muted-foreground" />
             System Events
@@ -191,7 +227,7 @@ export default function Dashboard() {
               </div>
             ))}
             {recommendations.map((rec: any, idx: number) => (
-              <div key={`rec-${idx}`} className="p-3 rounded-lg border bg-background border-border">
+              <div key={`rec-${idx}`} className="p-3 rounded-lg glass-panel">
                 <p className="text-sm text-foreground">{rec.recommendation_text}</p>
                 <span className="text-xs text-muted-foreground mt-1 block">{new Date(rec.timestamp).toLocaleTimeString()}</span>
               </div>
@@ -201,36 +237,23 @@ export default function Dashboard() {
             )}
           </div>
         </div>
-      </div>
+      </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Heatmap & System Health */}
-        <div className="lg:col-span-1 space-y-6">
-          <div className="bg-card border border-border p-6 rounded-xl shadow-sm">
-            <h3 className="text-base font-semibold text-foreground mb-5">Lane Density</h3>
-            <div className="space-y-5">
-              {congestion.heatmap.map((lane: any) => {
-                let bg = "bg-success";
-                if (lane.color === "Yellow") bg = "bg-warning";
-                if (lane.color === "Orange") bg = "bg-orange-500";
-                if (lane.color === "Red") bg = "bg-destructive";
-
-                return (
-                  <div key={lane.id}>
-                    <div className="flex justify-between text-sm mb-1.5">
-                      <span className="text-foreground font-medium">{lane.id}</span>
-                      <span className="text-muted-foreground">{lane.density.toFixed(0)}%</span>
-                    </div>
-                    <div className="h-2 w-full bg-slate-800 rounded-full overflow-hidden">
-                      <motion.div className={`h-full ${bg}`} initial={{ width: 0 }} animate={{ width: `${lane.density}%` }} transition={{ duration: 0.5 }} />
-                    </div>
-                  </div>
-                );
-              })}
+        <motion.div variants={itemVariants} className="lg:col-span-1 space-y-6">
+          <div className="glass-card p-6 rounded-xl shadow-lg">
+            <h3 className="text-base font-semibold text-foreground mb-5">Live Traffic Heatmap</h3>
+            <div className="flex justify-center items-center h-48 bg-slate-900 rounded-lg overflow-hidden border border-border">
+              {congestion.heatmap_image ? (
+                <img src={`data:image/png;base64,${congestion.heatmap_image}`} alt="Traffic Heatmap" className="w-full h-full object-cover opacity-80" />
+              ) : (
+                <span className="text-muted-foreground text-sm">Waiting for heatmap data...</span>
+              )}
             </div>
           </div>
           
-          <div className="bg-card border border-border p-6 rounded-xl shadow-sm">
+          <div className="glass-card p-6 rounded-xl shadow-lg">
             <h3 className="text-sm font-semibold text-foreground mb-4 flex items-center">
               <Server className="w-4 h-4 mr-2 text-muted-foreground" /> Infrastructure Status
             </h3>
@@ -241,11 +264,11 @@ export default function Dashboard() {
               <div className="flex justify-between items-center"><span className="text-muted-foreground flex items-center"><Camera className="w-3.5 h-3.5 mr-1.5"/> Nodes</span><span className="text-success font-medium">{health.camera_status?.status || "Active"}</span></div>
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* Charts & Fastag */}
-        <div className="lg:col-span-3 space-y-6">
-          <div className="bg-card border border-border p-6 rounded-xl shadow-sm grid grid-cols-1 md:grid-cols-2 gap-8">
+        <motion.div variants={itemVariants} className="lg:col-span-3 space-y-6">
+          <div className="glass-card p-6 rounded-xl grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="h-64">
               <h3 className="text-sm font-medium text-muted-foreground mb-4">Revenue Trend</h3>
               <ResponsiveContainer width="100%" height="100%">
@@ -273,11 +296,11 @@ export default function Dashboard() {
           </div>
           
           {/* Architecture overview */}
-          <div className="bg-card border border-border p-6 rounded-xl shadow-sm">
+          <div className="glass-card p-6 rounded-xl">
             <h3 className="text-base font-semibold text-foreground mb-1">Architecture Overview</h3>
             <p className="text-muted-foreground text-sm mb-6">Comparison of existing infrastructure vs deployed AI integration.</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <div className="p-5 rounded-lg bg-background border border-border">
+              <div className="p-5 rounded-lg glass-panel">
                 <h4 className="text-sm font-medium text-foreground mb-3 flex items-center">
                   <span className="w-2 h-2 rounded-full bg-slate-500 mr-2"></span> Legacy Infrastructure (FASTag)
                 </h4>
@@ -292,16 +315,16 @@ export default function Dashboard() {
                   <span className="w-2 h-2 rounded-full bg-primary mr-2"></span> Active Intelligence Layer
                 </h4>
                 <ul className="text-sm text-foreground space-y-2 grid grid-cols-2 gap-x-4">
-                  <li className="flex items-start"><span className="text-primary mr-2">•</span> Real-time Object Detection</li>
-                  <li className="flex items-start"><span className="text-primary mr-2">•</span> Spatial Vehicle Tracking</li>
-                  <li className="flex items-start"><span className="text-primary mr-2">•</span> Trajectory & Speed Estimation</li>
-                  <li className="flex items-start"><span className="text-primary mr-2">•</span> Predictive Analytics</li>
+                  <li className="flex items-start"><span className="text-primary mr-2">•</span> Instant vehicle classification</li>
+                  <li className="flex items-start"><span className="text-primary mr-2">•</span> Optical ANPR matching</li>
+                  <li className="flex items-start"><span className="text-primary mr-2">•</span> Continuous congestion forecasting</li>
+                  <li className="flex items-start"><span className="text-primary mr-2">•</span> Dynamic toll billing</li>
                 </ul>
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
-    </div>
+    </motion.div>
   );
 }

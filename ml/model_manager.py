@@ -23,22 +23,6 @@ class ModelManager:
             logger.info("Loaded XGBoost Predictor")
         else:
             raise FileNotFoundError(f"CRITICAL: Required XGBoost model missing at {xgb_path}")
-            
-        # Random Forest Anomaly Detector
-        rf_path = "models/rf_classifier.pkl"
-        if os.path.exists(rf_path):
-            self.models["rf_classifier"] = joblib.load(rf_path)
-            logger.info("Loaded Random Forest Classifier")
-        else:
-            raise FileNotFoundError(f"CRITICAL: Required Random Forest model missing at {rf_path}")
-            
-        # Isolation Forest Fraud Detector
-        iso_path = "models/iso_forest.pkl"
-        if os.path.exists(iso_path):
-            self.models["iso_forest"] = joblib.load(iso_path)
-            logger.info("Loaded Isolation Forest")
-        else:
-            raise FileNotFoundError(f"CRITICAL: Required Isolation Forest model missing at {iso_path}")
 
     def get_model(self, model_name: str):
         if model_name not in self.models:

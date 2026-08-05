@@ -68,7 +68,7 @@ class DBManager:
             except sqlite3.OperationalError:
                 pass
             try:
-                cursor.execute("ALTER TABLE transactions ADD COLUMN speed REAL DEFAULT 0.0")
+                pass # Removed lane_id migration
             except sqlite3.OperationalError:
                 pass
             try:
@@ -116,7 +116,6 @@ class DBManager:
                     fastag_id TEXT,
                     plate_number TEXT,
                     timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
-                    lane_id INTEGER,
                     vehicle_type TEXT,
                     toll_amount REAL,
                     is_exempt BOOLEAN,
@@ -145,7 +144,6 @@ class DBManager:
                     plate_number TEXT,
                     timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
                     confidence REAL,
-                    lane_id INTEGER,
                     vehicle_type TEXT,
                     image_path TEXT
                 )
@@ -170,7 +168,6 @@ class DBManager:
                     timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
                     x INTEGER NOT NULL,
                     y INTEGER NOT NULL,
-                    lane INTEGER NOT NULL,
                     speed INTEGER NOT NULL
                 )
             ''')

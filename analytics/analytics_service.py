@@ -75,11 +75,8 @@ class AnalyticsService:
         )
         avg_speed = round(float(spd_res[0]['avg_spd'] or 0), 1) if spd_res and spd_res[0]['avg_spd'] else 0.0
 
-        # Peak lane (most vehicles in last hour)
-        lane_res = db_service.fetch_all(
-            f"SELECT lane, count(*) as c FROM vehicle_positions WHERE timestamp >= '{ts_hour}' GROUP BY lane ORDER BY c DESC LIMIT 1"
-        )
-        peak_lane = f"Lane {lane_res[0]['lane']}" if lane_res else "Lane 1"
+        # Removed peak lane calculation since lanes are disabled
+        peak_lane = "N/A"
 
         dist_chart = [{"name": k, "value": v} for k, v in breakdown.items() if v > 0]
 
@@ -155,70 +152,19 @@ class AnalyticsService:
         )
         avg_speed = float(spd_res[0]['avg_spd'] or 40.0) if (spd_res and spd_res[0]['avg_spd']) else 40.0
 
-        # Per-lane counts and speeds
-        lane_data_res = db_service.fetch_all(
-            f"SELECT lane, count(*) as c, avg(speed) as avg_spd FROM vehicle_positions WHERE timestamp >= '{ts_2m}' GROUP BY lane"
-        )
-        lane_counts: Dict[int, Dict] = {i: {"count": 0, "avg_spd": 40.0} for i in range(1, 5)}
-        for r in lane_data_res:
-            ln = int(r['lane'] or 1)
-            if 1 <= ln <= 4:
-                lane_counts[ln]["count"] = int(r['c'])
-                lane_counts[ln]["avg_spd"] = float(r['avg_spd'] or 40.0)
-
-        def _lane_status(density: float) -> str:
-            if density > 85: return "Critical"
-            if density > 60: return "High"
-            if density > 30: return "Medium"
-            return "Low"
-
-        def _lane_recommendation(lane_id: int, status: str, count: int) -> str:
-            if status == "Critical":
-                return f"Open additional booth in Lane {lane_id} immediately."
-            if status == "High":
-                return f"Lane {lane_id} is congested. Consider redirecting vehicles."
-            if status == "Medium":
-                return f"Lane {lane_id} has moderate load. Monitor closely."
-            return f"Lane {lane_id} flowing normally."
-
-        lanes = []
-        max_count = max((lane_counts[i]["count"] for i in range(1, 5)), default=1) or 1
-        for i in range(1, 5):
-            count = lane_counts[i]["count"]
-            lane_avg_speed = lane_counts[i]["avg_spd"]
-
-            # Congestion percentage: blend of vehicle density and speed deficit
-            density_score = (count / max(max_count, 10)) * 60
-            speed_deficit  = max(0.0, (60.0 - min(lane_avg_speed, 60.0)) / 60.0) * 40
-            congestion_pct = min(100, int(density_score + speed_deficit))
-
-            status = _lane_status(congestion_pct)
-            color_map = {"Low": "Green", "Medium": "Yellow", "High": "Orange", "Critical": "Red"}
-
-            # Queue length = vehicles moving slower than 5 km/h
-            queue_res = db_service.fetch_all(
-                f"SELECT count(*) as c FROM vehicle_positions WHERE lane = {i} AND speed < 5 AND timestamp >= '{ts_2m}'"
-            )
-            queue_length = int(queue_res[0]['c']) if queue_res else 0
-
-            lanes.append({
-                "id": f"Lane {i}",
-                "count": count,
-                "queue_length": queue_length,
-                "congestion_pct": congestion_pct,
-                "density": congestion_pct,  # alias for dashboard bar
-                "color": color_map[status],
-                "status": status,
-                "avg_speed": round(lane_avg_speed, 1),
-                "recommendation": _lane_recommendation(i, status, count)
-            })
-
+        # Removed per-lane congestion metrics since lanes are disabled
         # Overall congestion score
         score = min(100, int((vpm / 20.0) * 50 + ((60.0 - min(avg_speed, 60.0)) / 60.0) * 50))
         if score > 85:   level = "CRITICAL"
         elif score > 60: level = "HIGH"
         elif score > 30: level = "MEDIUM"
         else:            level = "LOW"
+
+        # Queue length = vehicles moving slower than 5 km/h across all
+        queue_res = db_service.fetch_all(
+            f"SELECT count(*) as c FROM vehicle_positions WHERE speed < 5 AND timestamp >= '{ts_2m}'"
+        )
+        queue_length = int(queue_res[0]['c']) if queue_res else 0
 
         # Heatmap image
         try:
@@ -230,10 +176,10 @@ class AnalyticsService:
         return {
             "level": level,
             "score": score,
-            "queue_length": int(vpm),
+            "queue_length": queue_length,
             "avg_speed": round(avg_speed, 1),
-            "heatmap": lanes,   # used by Dashboard lane density bars
-            "lanes": lanes,     # used by CongestionMonitoring.tsx detailed cards
+            "heatmap": [],      # Removed
+            "lanes": [],        # Removed
             "heatmap_image": heatmap_image
         }
 

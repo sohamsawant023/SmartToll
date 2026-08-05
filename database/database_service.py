@@ -28,7 +28,7 @@ class DatabaseService(DBManager):
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_revenue_timestamp ON revenue_statistics (timestamp);")
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_predictions_timestamp ON predictions (timestamp);")
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_recommendations_timestamp ON recommendations (timestamp);")
-            cursor.execute("CREATE INDEX IF NOT EXISTS idx_vehicle_detection_time ON vehicle_detection (timestamp);")
+            cursor.execute("CREATE INDEX IF NOT EXISTS idx_vehicles_time ON vehicles (timestamp);")
             
             conn.commit()
             conn.close()

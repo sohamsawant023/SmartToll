@@ -23,11 +23,11 @@ const queryClient = new QueryClient();
 
 function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex h-screen overflow-hidden bg-background text-foreground font-sans">
+    <div className="flex h-screen overflow-hidden text-foreground font-sans">
       <Sidebar />
       <div className="flex flex-col flex-1 w-full overflow-hidden">
         <Header />
-        <main className="flex-1 overflow-x-hidden overflow-y-auto bg-background p-6">
+        <main className="flex-1 overflow-x-hidden overflow-y-auto p-6 relative">
           <div className="mx-auto max-w-7xl">
             {children}
           </div>
