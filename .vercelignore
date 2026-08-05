@@ -1,0 +1,9 @@
+backend/
+ml/
+camera/
+database/
+analytics/
+utils/
+requirements.txt
+*.py
+*.db
