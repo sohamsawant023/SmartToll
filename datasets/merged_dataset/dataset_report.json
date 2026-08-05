@@ -1,0 +1,24 @@
+{
+  "total_images": 142,
+  "train_images": 101,
+  "valid_images": 28,
+  "test_images": 13,
+  "classes": [
+    "Bus",
+    "Car",
+    "Motorcycle",
+    "Pickup",
+    "Truck"
+  ],
+  "num_classes": 5,
+  "duplicates_removed": 0,
+  "corrupted_removed": 0,
+  "invalid_labels_removed": 1,
+  "missing_labels_reported": 0,
+  "missing_label_files": {
+    "train": [],
+    "valid": [],
+    "test": []
+  },
+  "data_yaml": "C:\\Users\\soham_aabvptv\\Desktop\\MegaProject\\datasets\\merged_dataset\\data.yaml"
+}

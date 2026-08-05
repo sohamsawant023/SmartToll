@@ -1,0 +1,30 @@
+{
+    "classes": [
+        "Bus",
+        "Car",
+        "Motorcycle",
+        "Pickup",
+        "Truck"
+    ],
+    "num_classes": 5,
+    "splits": {
+        "train": {
+            "images": 101,
+            "labels": 101,
+            "missing_labels": 0,
+            "empty_labels": 0
+        },
+        "val": {
+            "images": 28,
+            "labels": 28,
+            "missing_labels": 0,
+            "empty_labels": 0
+        },
+        "test": {
+            "images": 13,
+            "labels": 13,
+            "missing_labels": 0,
+            "empty_labels": 0
+        }
+    }
+}

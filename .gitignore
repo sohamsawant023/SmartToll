@@ -1,0 +1,15 @@
+dataset/*.mp4
+dataset/*.avi
+dataset/*.mov
+*.pt
+*.pth
+runs/
+logs/
+__pycache__/
+*.db-wal
+*.db-shm
+*.tmp
+.venv/
+venv/
+node_modules/
+.env

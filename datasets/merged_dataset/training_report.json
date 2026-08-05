@@ -1,0 +1,10 @@
+{
+  "old_map50": 0.002179044172469386,
+  "new_map50": 0.13366022190753593,
+  "new_map50_95": 0.08569740964909682,
+  "model_replaced": true,
+  "best_model_path": "C:\\Users\\soham_aabvptv\\Desktop\\MegaProject\\models\\best.pt",
+  "last_model_path": "C:\\Users\\soham_aabvptv\\Desktop\\MegaProject\\models\\last.pt",
+  "epochs_trained": 10,
+  "dataset": "C:\\Users\\soham_aabvptv\\Desktop\\MegaProject\\datasets\\merged_dataset\\data.yaml"
+}
