@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: smarttoll-api
+    env: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    autoDeploy: false
+    envVars:
+      - key: PORT
+        value: 8000

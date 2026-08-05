@@ -3,3 +3,8 @@ __pycache__/
 node_modules/
 .venv/
 .env
+backend/
+ml/
+camera/
+analytics/
+requirements.txt
