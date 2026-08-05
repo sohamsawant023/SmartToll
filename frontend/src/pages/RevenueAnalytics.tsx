@@ -5,6 +5,7 @@ import {
   Tooltip, ResponsiveContainer, PieChart, Pie, Cell
 } from 'recharts';
 import { Activity, AlertTriangle, IndianRupee, TrendingUp, Car, Clock } from 'lucide-react';
+import { WS_URL, API_URL } from '../lib/api';
 
 const PIE_COLORS = ['#10b981','#3b82f6','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#ec4899'];
 
@@ -15,7 +16,7 @@ export default function RevenueAnalytics() {
   useEffect(() => {
     let ws: WebSocket;
     const connect = () => {
-      ws = new WebSocket('ws://localhost:8000/ws/live');
+      ws = new WebSocket(`${WS_URL}/ws/live`);
       ws.onopen    = () => setError(false);
       ws.onmessage = (e) => {
         try {

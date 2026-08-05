@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import type { Variants } from 'framer-motion';
 import { IndianRupee, Car, Activity, Timer, AlertTriangle, Zap, BrainCircuit, Download, Server, Cpu, Database, Camera } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import { WS_URL, API_URL } from '../lib/api';
 
 export default function Dashboard() {
   const [data, setData] = useState<any>(null);
@@ -13,7 +14,7 @@ export default function Dashboard() {
     let ws: WebSocket;
     
     const connectWebSocket = () => {
-      ws = new WebSocket('ws://localhost:8000/ws/live');
+      ws = new WebSocket(`${WS_URL}/ws/live`);
       
       ws.onopen = () => {
         setError(false);
@@ -132,12 +133,12 @@ export default function Dashboard() {
           <h2 className="text-2xl font-semibold tracking-tight text-foreground">Dashboard</h2>
           <p className="text-sm text-muted-foreground mt-1">Overview of toll operations and AI analytics.</p>
         </div>
-        <div className="flex space-x-2">
-          <a href="http://localhost:8000/reports/export/traffic" className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-border bg-card shadow-sm hover:bg-slate-800 hover:text-foreground h-9 px-4 py-2 text-foreground">
-            <Download className="w-4 h-4 mr-2" /> Traffic
+        <div className="flex gap-2">
+          <a href={`${API_URL}/reports/export/traffic`} className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-border bg-card shadow-sm hover:bg-slate-800 hover:text-foreground h-9 px-4 py-2 text-foreground">
+            <Download className="mr-2 h-4 w-4" /> Traffic CSV
           </a>
-          <a href="http://localhost:8000/reports/export/revenue" className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-border bg-card shadow-sm hover:bg-slate-800 hover:text-foreground h-9 px-4 py-2 text-foreground">
-            <Download className="w-4 h-4 mr-2" /> Revenue
+          <a href={`${API_URL}/reports/export/revenue`} className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-border bg-card shadow-sm hover:bg-slate-800 hover:text-foreground h-9 px-4 py-2 text-foreground">
+            <Download className="mr-2 h-4 w-4" /> Revenue CSV
           </a>
         </div>
       </motion.div>

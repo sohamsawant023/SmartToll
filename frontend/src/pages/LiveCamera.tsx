@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Camera, RefreshCw, Server, ShieldCheck } from 'lucide-react';
+import { WS_URL, API_URL } from '../lib/api';
 import { motion } from 'framer-motion';
 
 export default function LiveCamera() {
@@ -10,7 +11,7 @@ export default function LiveCamera() {
   useEffect(() => {
     let ws: WebSocket;
     const connectWebSocket = () => {
-      ws = new WebSocket('ws://localhost:8000/ws/live');
+      ws = new WebSocket(`${WS_URL}/ws/live`);
       let lastUpdate = 0;
       ws.onmessage = (event) => {
         try {
@@ -65,7 +66,7 @@ export default function LiveCamera() {
              </div>
           ) : (
             <img 
-              src="http://localhost:8000/camera/stream" 
+              src={`${API_URL}/camera/stream`} 
               alt="Live Detection Stream" 
               className="w-full h-full object-contain"
               onError={() => setStreamError(true)}

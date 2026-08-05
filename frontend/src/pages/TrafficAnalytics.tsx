@@ -4,7 +4,8 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, PieChart, Pie, Cell
 } from 'recharts';
-import { Activity, AlertTriangle, Car, Clock, Zap } from 'lucide-react';
+import { Car, TrendingUp, Activity, Truck, AlertTriangle, Clock, Zap } from 'lucide-react';
+import { WS_URL, API_URL } from '../lib/api';
 
 const PIE_COLORS = ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#ec4899','#f97316'];
 
@@ -16,7 +17,7 @@ export default function TrafficAnalytics() {
   useEffect(() => {
     let ws: WebSocket;
     const connect = () => {
-      ws = new WebSocket('ws://localhost:8000/ws/live');
+      ws = new WebSocket(`${WS_URL}/ws/live`);
       ws.onopen    = () => setError(false);
       ws.onmessage = (e) => {
         try {
@@ -30,7 +31,7 @@ export default function TrafficAnalytics() {
 
     const fetchHistory = async () => {
       try {
-        const res = await fetch('http://localhost:8000/traffic/history');
+        const res = await fetch(`${API_URL}/traffic/history`);
         if (res.ok) setHistory(await res.json());
       } catch {}
     };

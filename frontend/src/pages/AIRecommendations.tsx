@@ -4,7 +4,8 @@ import {
   Brain, TrendingUp, TrendingDown, Minus, AlertTriangle, CheckCircle,
   Zap, Clock, ArrowRight, Car, Truck, Activity, IndianRupee
 } from 'lucide-react';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import { WS_URL } from '../lib/api';
 
 const LEVEL_COLOR: Record<string, string> = {
   CRITICAL: 'text-red-400 bg-red-900/20 border-red-800/40',
@@ -27,7 +28,7 @@ export default function AIRecommendations() {
   useEffect(() => {
     let ws: WebSocket;
     const connect = () => {
-      ws = new WebSocket('ws://localhost:8000/ws/live');
+      ws = new WebSocket(`${WS_URL}/ws/live`);
       ws.onopen  = () => setError(false);
       ws.onmessage = (e) => {
         try {

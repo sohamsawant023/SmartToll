@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { UploadCloud, FileImage, FileVideo, Folder, Settings, Database, CheckCircle, Activity, Image as ImageIcon, Trash2, XCircle } from 'lucide-react';
+import { WS_URL, API_URL } from '../lib/api';
 
 export default function DatasetDemo() {
   const [activeTab, setActiveTab] = useState<'video' | 'image' | 'folder'>('video');
@@ -14,7 +15,7 @@ export default function DatasetDemo() {
   useEffect(() => {
     let ws: WebSocket;
     const connectWebSocket = () => {
-      ws = new WebSocket('ws://localhost:8000/ws/live');
+      ws = new WebSocket(`${WS_URL}/ws/live`);
       ws.onmessage = (event) => {
         try {
           const payload = JSON.parse(event.data);
@@ -56,21 +57,21 @@ export default function DatasetDemo() {
     
     try {
       // 1. Upload files
-      await fetch('http://localhost:8000/demo/upload', {
+      await fetch(`${API_URL}/demo/upload`, {
         method: 'POST',
         body: formData
       });
       setProgress(15);
       
       // 2. Get total frames
-      const statusRes = await fetch('http://localhost:8000/demo/status');
+      const statusRes = await fetch(`${API_URL}/demo/status`);
       const statusData = await statusRes.json();
       const totalFrames = statusData.total_images;
       
       if (totalFrames > 0) {
         // 3. Process each frame sequentially for UI feedback
         for (let i = 0; i < totalFrames; i++) {
-          const processRes = await fetch(`http://localhost:8000/demo/process/${i}`);
+          const processRes = await fetch(`${API_URL}/demo/process/${i}`);
           const data = await processRes.json();
           
           if (data.detected_b64) {

@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { AlertTriangle, CheckCircle2, Activity, Zap, ServerCog } from 'lucide-react';
+import { WS_URL } from '../lib/api';
 
 const STATUS_COLORS: Record<string, string> = {
   Critical: 'text-destructive border-destructive/50 bg-destructive/10',
@@ -30,7 +31,7 @@ export default function CongestionMonitoring() {
   useEffect(() => {
     let ws: WebSocket;
     const connect = () => {
-      ws = new WebSocket('ws://localhost:8000/ws/live');
+      ws = new WebSocket(`${WS_URL}/ws/live`);
       ws.onmessage = (event) => {
         try {
           const p = JSON.parse(event.data);
